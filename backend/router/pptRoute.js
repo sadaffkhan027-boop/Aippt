@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const generateFromGemini = require("../services/geminiService");
+const { searchPhotos, getRandomPhoto } = require("../services/PexelsService");
 const PptxGenJS = require("pptxgenjs");
 
 /*SAFE JSON PARSER*/
@@ -68,6 +69,25 @@ Return ONLY JSON array like:
       }));
     }
 
+    // Add images to slides via Pexels
+    for (let i = 0; i < slidesData.length; i++) {
+      const slide = slidesData[i];
+      try {
+        const query = slide.title || topic;
+        const photos = await searchPhotos(query, 3);
+        if (photos && photos.length > 0) {
+          const photo = photos[Math.floor(Math.random() * photos.length)];
+          slide.image = photo.url;
+          slide.imageThumb = photo.thumb;
+          slide.imageAuthor = photo.author;
+          slide.imageAuthorLink = photo.authorLink;
+        }
+      } catch (imgErr) {
+        console.error(`Failed to fetch image for slide ${i}:`, imgErr.message);
+        slide.image = null;
+      }
+    }
+
     return res.json(slidesData);
 
   } catch (err) {
@@ -125,6 +145,25 @@ Return ONLY JSON:
       }));
     }
 
+    // Add images to slides via Pexels
+    for (let i = 0; i < slidesData.length; i++) {
+      const slide = slidesData[i];
+      try {
+        const query = slide.title || topic;
+        const photos = await searchPhotos(query, 3);
+        if (photos && photos.length > 0) {
+          const photo = photos[Math.floor(Math.random() * photos.length)];
+          slide.image = photo.url;
+          slide.imageThumb = photo.thumb;
+          slide.imageAuthor = photo.author;
+          slide.imageAuthorLink = photo.authorLink;
+        }
+      } catch (imgErr) {
+        console.error(`Failed to fetch image for slide ${i}:`, imgErr.message);
+        slide.image = null;
+      }
+    }
+
     return res.json(slidesData);
 
   } catch (err) {
@@ -164,6 +203,17 @@ router.post("/download-ppt", async (req, res) => {
         color: "1F4E78",
       });
 
+      // Add image if available
+      if (slide.image) {
+        pptSlide.addImage({
+          path: slide.image,
+          x: 0.5,
+          y: 1.2,
+          w: 4,
+          h: 3,
+        });
+      }
+
       // Add bullet points
       if (slide.bullets && Array.isArray(slide.bullets)) {
         const bulletText = slide.bullets
@@ -173,9 +223,10 @@ router.post("/download-ppt", async (req, res) => {
             return acc;
           }, []);
 
+        const bulletY = slide.image ? 4.5 : 1.5; // Adjust position if image is present
         pptSlide.addText(bulletText, {
           x: 0.5,
-          y: 1.5,
+          y: bulletY,
           w: 9,
           h: 5,
           fontSize: 18,

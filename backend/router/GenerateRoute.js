@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const generateFromGemini = require("../services/geminiService");
+const { searchPhotos, getRandomPhoto } = require("../services/UnsplashService");
 
 /*SAFE JSON PARSER*/
 function extractJSON(text) {
@@ -39,13 +40,12 @@ Return ONLY JSON array like:
     "bullets": ["Point 1", "Point 2", "Point 3"]
   }
 ]
-`;
-
+`
     let slidesData;
     try {
       const aiRaw = await generateFromGemini(aiPrompt);
       slidesData = extractJSON(aiRaw);
-      console.log(slide);
+      console.log(slidesData);
       
     } catch (aiErr) {
       console.error("Gemini API Error:", aiErr.message);
@@ -62,6 +62,27 @@ Return ONLY JSON array like:
           `Example ${i}`,
         ],
       }));
+    }
+
+    // Add images to slides
+    for (let i = 0; i < slidesData.length; i++) {
+      const slide = slidesData[i];
+      try {
+        const query = slide.title || topic;
+        const photos = await searchPhotos(query, 1);
+        if (photos && photos.length > 0) {
+          slide.image = photos[0].url;
+          slide.imageThumb = photos[0].thumb;
+        } else {
+          // Fallback to random photo
+          const randomPhoto = await getRandomPhoto(query);
+          slide.image = randomPhoto.url;
+          slide.imageThumb = randomPhoto.thumb;
+        }
+      } catch (imgErr) {
+        console.error(`Failed to fetch image for slide ${i}:`, imgErr.message);
+        slide.image = null;
+      }
     }
 
     return res.json(slidesData);
@@ -109,6 +130,27 @@ Return ONLY JSON:
           `Use case ${i}`,
         ],
       }));
+    }
+
+    // Add images to slides
+    for (let i = 0; i < slidesData.length; i++) {
+      const slide = slidesData[i];
+      try {
+        const query = slide.title || topic;
+        const photos = await searchPhotos(query, 1);
+        if (photos && photos.length > 0) {
+          slide.image = photos[0].url;
+          slide.imageThumb = photos[0].thumb;
+        } else {
+          // Fallback to random photo
+          const randomPhoto = await getRandomPhoto(query);
+          slide.image = randomPhoto.url;
+          slide.imageThumb = randomPhoto.thumb;
+        }
+      } catch (imgErr) {
+        console.error(`Failed to fetch image for slide ${i}:`, imgErr.message);
+        slide.image = null;
+      }
     }
 
     return res.json(slidesData);

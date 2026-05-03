@@ -15,7 +15,7 @@ const pptRoute = require("./router/pptRoute");
 app.use("/api", pptRoute);
 
 /*UNSPLASH ROUTES*/
-app.use('/api/unsplash', require('./routes/unsplashRoutes'));
+app.use('/api/unsplash', require('./router/UnsplashRouter'));
 
 /*TEST ROUTE*/
 app.get("/api/test", (req, res) => {
