@@ -192,27 +192,24 @@ router.post("/download-ppt", async (req, res) => {
       // Add background color
       pptSlide.background = { color: "FFFFFF" };
 
-      // Add title
+      // Add title (placed with more safe, proportional margins)
       pptSlide.addText(slide.title || `Slide ${index + 1}`, {
         x: 0.5,
-        y: 0.5,
-        w: 9,
-        h: 0.8,
-        fontSize: 44,
+        y: 0.4,
+        w: 9.0,
+        h: 0.7,
+        fontSize: 32,
         bold: true,
         color: "1F4E78",
       });
 
-      // Add image if available
-      if (slide.image) {
-        pptSlide.addImage({
-          path: slide.image,
-          x: 0.5,
-          y: 1.2,
-          w: 4,
-          h: 3,
-        });
-      }
+      // Alternate image position: even slides have image on the right, odd slides on the left
+      const isEven = index % 2 === 0;
+
+      const bulletX = slide.image ? (isEven ? 0.5 : 5.1) : 0.5;
+      const bulletY = 1.5;
+      const bulletW = slide.image ? 4.4 : 9.0;
+      const bulletH = 3.5;
 
       // Add bullet points
       if (slide.bullets && Array.isArray(slide.bullets)) {
@@ -223,14 +220,26 @@ router.post("/download-ppt", async (req, res) => {
             return acc;
           }, []);
 
-        const bulletY = slide.image ? 4.5 : 1.5; // Adjust position if image is present
         pptSlide.addText(bulletText, {
-          x: 0.5,
+          x: bulletX,
           y: bulletY,
-          w: 9,
-          h: 5,
+          w: bulletW,
+          h: bulletH,
           fontSize: 18,
           color: "000000",
+          bullet: true,
+        });
+      }
+
+      // Add image if available (alternating sides to prevent monotony)
+      if (slide.image) {
+        const imageX = isEven ? 5.2 : 0.5;
+        pptSlide.addImage({
+          path: slide.image,
+          x: imageX,
+          y: 1.5,
+          w: 4.3,
+          h: 3.2,
         });
       }
     });

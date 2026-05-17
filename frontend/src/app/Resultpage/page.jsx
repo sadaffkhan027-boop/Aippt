@@ -384,106 +384,88 @@ export default function SlideForgeUI() {
             return (
               <div
                 key={i}
-                className="bg-[#12122a] rounded-2xl border border-white/10 overflow-hidden shadow-lg"
+                className="bg-[#12122a] rounded-2xl border border-white/10 shadow-lg p-6 md:p-8 flex flex-col justify-between min-h-[280px]"
               >
-                {/* ── Image area ── */}
-                {isImgLoading ? (
-                  /* Skeleton while fetching */
-                  <div className="w-full h-44 relative overflow-hidden"
-                    style={{ background: "#1a1a35" }}>
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background: `linear-gradient(90deg, transparent 0%, ${accent}18 50%, transparent 100%)`,
-                        animation: "shimmer 1.4s infinite",
-                      }}
-                    />
-                    <style>{`@keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }`}</style>
-                    <div className="flex flex-col items-center justify-center h-full gap-2">
-                      <div
-                        className="w-7 h-7 border-2 border-t-transparent rounded-full animate-spin"
-                        style={{ borderColor: accent + "55", borderTopColor: accent }}
-                      />
-                      <span className="text-xs text-gray-500">Fetching image…</span>
-                    </div>
-                  </div>
-                ) : imgSrc ? (
-                  /* Loaded image */
-                  <div className="relative group">
-                    <img
-                      src={imgSrc}
-                      alt={s.title}
-                      className="w-full h-44 object-cover"
-                    />
-                    {/* Hover: refresh button only */}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <button
-                        onClick={() => refreshSlideImage(i)}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold backdrop-blur transition-all hover:scale-105"
-                        style={{ background: accent + "cc" }}
-                      >
-                        🔄 Refresh Image
-                      </button>
-                    </div>
-                    {/* Attribution */}
-                    {s.imageAuthor && (
-                      <div className="absolute bottom-0 left-0 right-0 px-3 py-1 text-[10px] text-white/50 bg-gradient-to-t from-black/60 to-transparent">
-                        Photo by{" "}
-                        <a
-                          href={s.imageAuthorLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="underline hover:text-white/80"
-                          onClick={e => e.stopPropagation()}
-                        >
-                          {s.imageAuthor}
-                        </a>{" "}
-                        on Unsplash
-                      </div>
+                {/* ── Slide Header ── */}
+                <div className="flex items-center gap-3 mb-6">
+                  <span
+                    className="shrink-0 w-8 h-8 rounded-full text-sm flex items-center justify-center font-extrabold"
+                    style={{ background: accent + "25", color: accent }}
+                  >
+                    {i + 1}
+                  </span>
+                  <h3 className="font-extrabold text-lg md:text-xl tracking-tight leading-snug text-white">{s.title}</h3>
+                </div>
+
+                {/* ── Slide Body (Alternating layout for images) ── */}
+                <div className={`flex flex-col gap-6 items-stretch ${i % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"}`}>
+                  {/* Content Column */}
+                  <div className="flex-1 flex flex-col justify-start">
+                    {s.subtitle && (
+                      <p className="text-xs text-gray-400 font-medium mb-3 italic">{s.subtitle}</p>
+                    )}
+
+                    {s.bullets && s.bullets.length > 0 && (
+                      <ul className="space-y-2.5">
+                        {s.bullets.map((b, j) => (
+                          <li key={j} className="text-xs md:text-sm text-gray-300 flex gap-2.5 leading-relaxed">
+                            <span style={{ color: accent }} className="shrink-0 mt-1">•</span>
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </div>
-                ) : (
-                  /* No image found — auto-retry button */
-                  <div
-                    className="w-full h-28 flex flex-col items-center justify-center gap-2 border-b border-white/5"
-                    style={{ background: accent + "0a" }}
-                  >
-                    <span className="text-xs text-gray-500">No image found</span>
-                    <button
-                      onClick={() => refreshSlideImage(i)}
-                      className="px-3 py-1 rounded-lg text-xs border transition-all hover:opacity-80"
-                      style={{ borderColor: accent + "55", color: accent }}
-                    >
-                      🔄 Try Again
-                    </button>
-                  </div>
-                )}
 
-                {/* ── Slide content ── */}
-                <div className="p-4">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="shrink-0 w-6 h-6 rounded-full text-[10px] flex items-center justify-center font-bold"
-                      style={{ background: accent + "25", color: accent }}
-                    >
-                      {i + 1}
-                    </span>
-                    <h3 className="font-bold text-sm leading-snug">{s.title}</h3>
-                  </div>
-
-                  {s.subtitle && (
-                    <p className="text-xs text-gray-500 mt-1 ml-8">{s.subtitle}</p>
-                  )}
-
-                  {s.bullets && s.bullets.length > 0 && (
-                    <ul className="mt-2 ml-8 space-y-1">
-                      {s.bullets.map((b, j) => (
-                        <li key={j} className="text-xs text-gray-400 flex gap-2">
-                          <span style={{ color: accent }} className="shrink-0 mt-0.5">•</span>
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  {/* Image Column */}
+                  {(imgSrc || isImgLoading) && (
+                    <div className="w-full md:w-[42%] shrink-0 rounded-xl overflow-hidden border border-white/5 bg-white/5 flex flex-col justify-center min-h-[160px] relative">
+                      {isImgLoading ? (
+                        /* Skeleton while fetching */
+                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#1a1a35]">
+                          <div
+                            className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin"
+                            style={{ borderColor: accent + "55", borderTopColor: accent }}
+                          />
+                          <span className="text-[10px] text-gray-500">Fetching image…</span>
+                        </div>
+                      ) : imgSrc ? (
+                        /* Loaded image */
+                        <div className="relative h-full w-full group min-h-[160px]">
+                          <img
+                            src={imgSrc}
+                            alt={s.title}
+                            className="absolute inset-0 w-full h-full object-cover rounded-xl"
+                          />
+                          {/* Hover: refresh button */}
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl">
+                            <button
+                              type="button"
+                              onClick={() => refreshSlideImage(i)}
+                              className="px-3 py-1.5 rounded-lg text-xs font-semibold backdrop-blur transition-all hover:scale-105"
+                              style={{ background: accent + "cc" }}
+                            >
+                              🔄 Refresh
+                            </button>
+                          </div>
+                          {/* Attribution */}
+                          {s.imageAuthor && (
+                            <div className="absolute bottom-0 left-0 right-0 px-3 py-1 text-[9px] text-white/50 bg-gradient-to-t from-black/80 to-transparent rounded-b-xl">
+                              Photo by{" "}
+                              <a
+                                href={s.imageAuthorLink}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline hover:text-white/80"
+                                onClick={e => e.stopPropagation()}
+                              >
+                                {s.imageAuthor}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
                   )}
                 </div>
               </div>
