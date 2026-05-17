@@ -38,7 +38,7 @@ app.use("/api/presentations", presentationRoute);
 
 /*TEST ROUTES*/
 app.get("/", (req, res) => {
-  res.send("Backend running");
+  res.send("Backend running"); 
 });
 
 app.get("/api/test", (req, res) => {
